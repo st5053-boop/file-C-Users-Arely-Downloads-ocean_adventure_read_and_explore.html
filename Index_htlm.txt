@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌊🐠 Ocean Adventure: Read and Explore!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for child-friendly playful typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 40%, #075985 70%, #0c4a6e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Animated underwater light rays */
+        .sunrays {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 350px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        }
+
+        /* Ocean wave effect */
+        .wave-bg {
+            background-image: radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.2) 0%, transparent 60%);
+        }
+
+        /* Playful kid button styles */
+        .btn-game {
+            transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-game:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Floating Bobbing Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(56, 189, 248, 0.9); }
+        }
+        .animate-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Floating bubble background particles */
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise 8s linear infinite;
+        }
+        @keyframes rise {
+            0% {
+                bottom: -50px;
+                transform: translateX(0) scale(0.8);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateX(30px) scale(1.1);
+            }
+            100% {
+                bottom: 105%;
+                transform: translateX(-20px) scale(0.9);
+                opacity: 0;
+            }
+        }
+
+        /* Speech Bubble Tail */
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            left: -16px;
+            top: 24px;
+            border-width: 10px 16px 10px 0;
+            border-style: solid;
+            border-color: transparent #ffffff transparent transparent;
+        }
+
+        .speech-bubble-top::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 16px 12px 0 12px;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+        }
+
+        /* Highlighting spoken text */
+        .highlight-word {
+            background-color: #fef08a;
+            color: #0f172a;
+            border-radius: 4px;
+            padding: 0 4px;
+            transition: background-color 0.2s;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <!-- Sun Ray Overlay -->
+    <div class="sunrays"></div>
+
+    <!-- Animated Canvas Background for Fish & Bubbles -->
+    <canvas id="oceanCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    
+    <!-- Bubble Container -->
+    <div id="bubbleContainer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- TOP HEADER / NAV BAR -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-4 flex items-center justify-between">
+        <!-- Brand Title & Mascot Icon -->
+        <div class="flex items-center gap-3 bg-sky-900/60 backdrop-blur-md border-2 border-sky-300/40 px-4 py-2 rounded-2xl text-white shadow-lg">
+            <span class="text-3xl animate-bounce">🐬</span>
+            <div>
+                <h1 class="text-lg md:text-xl font-bold tracking-wide text-amber-300 drop-shadow">Ocean Adventure</h1>
+                <p class="text-xs text-sky-200">Read &amp; Explore!</p>
+            </div>
+        </div>
+
+        <!-- Controls: Sound Toggle & Score Stars counter -->
+        <div class="flex items-center gap-3">
+            <!-- Stars Count Badge -->
+            <div class="flex items-center gap-2 bg-amber-400 border-2 border-amber-200 text-amber-950 font-extrabold px-4 py-2 rounded-2xl shadow-md text-lg">
+                <i class="fa-solid fa-star text-amber-100 text-xl drop-shadow"></i>
+                <span id="globalStars">0</span>
+            </div>
+
+            <!-- Audio Voice / Sound Toggle Button -->
+            <button id="soundToggleBtn" onclick="toggleAudio()" class="btn-game bg-sky-400 hover:bg-sky-300 text-sky-950 p-3 rounded-2xl border-2 border-white shadow-md flex items-center justify-center text-xl">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="relative z-10 my-auto py-6 px-4 w-full max-w-4xl mx-auto flex flex-col items-center">
+        
+        <!-- ================= 1. WELCOME SCREEN ================= -->
+        <div id="welcomeScreen" class="w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-sky-300 text-center flex flex-col items-center animate-float">
+            <!-- Hero Mascot Graphic -->
+            <div class="relative mb-4">
+                <div class="w-28 h-28 md:w-36 md:h-36 bg-sky-100 rounded-full border-4 border-sky-400 flex items-center justify-center text-6xl md:text-7xl shadow-inner relative overflow-hidden">
+                    <span id="mascotHero" class="animate-bounce inline-block">🐬</span>
+                    <div class="absolute bottom-0 w-full bg-sky-300/50 py-1 text-center text-xs font-bold text-sky-900">Pip the Guide</div>
+                </div>
+                <div class="absolute -top-2 -right-2 bg-amber-400 text-amber-950 font-bold px-3 py-1 rounded-full text-xs border border-white shadow">
+                    A1 English
+                </div>
+            </div>
+
+            <h2 class="text-3xl md:text-4xl font-extrabold text-sky-900 mb-2">
+                🌊 Ocean Adventure!
+            </h2>
+            <p class="text-base md:text-lg text-slate-600 font-semibold mb-6 max-w-md">
+                Read short stories about amazing sea creatures and become a <span class="text-amber-500 font-bold">Sea Animal Expert!</span> 🏆
+            </p>
+
+            <!-- Explorer Name Input -->
+            <div class="w-full max-w-xs mb-6">
+                <label class="block text-sky-900 font-bold mb-2 text-sm uppercase tracking-wider">What is your name, Explorer?</label>
+                <div class="relative">
+                    <input type="text" id="playerNameInput" placeholder="Enter your name..." value="Little Diver" 
+                           class="w-full px-4 py-3 rounded-2xl border-3 border-sky-300 text-center font-bold text-slate-800 text-lg focus:outline-none focus:border-amber-400 shadow-inner bg-sky-50/50">
+                    <i class="fa-solid fa-water text-sky-400 absolute right-4 top-4 text-lg pointer-events-none"></i>
+                </div>
+            </div>
+
+            <!-- Choose Guide Avatar -->
+            <div class="mb-6 w-full max-w-md">
+                <p class="text-sm font-bold text-slate-700 mb-2">Choose your buddy:</p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="selectMascot('🐬', 'Dolly')" class="mascot-opt p-3 bg-sky-100 border-2 border-sky-400 rounded-2xl hover:bg-sky-200 transition text-3xl focus:ring-4 ring-sky-300">🐬</button>
+                    <button onclick="selectMascot('🐢', 'Sammy')" class="mascot-opt p-3 bg-emerald-100 border-2 border-emerald-400 rounded-2xl hover:bg-emerald-200 transition text-3xl focus:ring-4 ring-emerald-300">🐢</button>
+                    <button onclick="selectMascot('🐙', 'Ollie')" class="mascot-opt p-3 bg-purple-100 border-2 border-purple-400 rounded-2xl hover:bg-purple-200 transition text-3xl focus:ring-4 ring-purple-300">🐙</button>
+                    <button onclick="selectMascot('🤿', 'Diver')" class="mascot-opt p-3 bg-amber-100 border-2 border-amber-400 rounded-2xl hover:bg-amber-200 transition text-3xl focus:ring-4 ring-amber-300">🤿</button>
+                </div>
+            </div>
+
+            <!-- START GAME BUTTON -->
+            <button onclick="startGame()" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-2xl px-10 py-4 rounded-3xl border-4 border-emerald-200 shadow-xl flex items-center gap-3">
+                <span>START ADVENTURE</span>
+                <i class="fa-solid fa-play text-amber-300"></i>
+            </button>
+        </div>
+
+        <!-- ================= 2. ANIMAL SELECTION HUB ================= -->
+        <div id="selectionHub" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-sky-300 text-center">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="showScreen('welcomeScreen')" class="btn-game bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </button>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-sky-900">Choose a Sea Friend! 🗺️</h2>
+                <div class="w-16"></div>
+            </div>
+
+            <p class="text-slate-600 mb-6 font-medium">Click on an animal to read their short story and answer questions!</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Animal Card 1: Dolly the Dolphin (Featured Core Assessment) -->
+                <div onclick="selectStory(0)" class="btn-game bg-gradient-to-b from-sky-100 to-sky-200 border-4 border-sky-400 rounded-3xl p-5 cursor-pointer flex flex-col items-center hover:scale-105 transition">
+                    <div class="text-6xl mb-3 animate-bounce">🐬</div>
+                    <span class="bg-amber-400 text-amber-950 font-black px-3 py-1 rounded-full text-xs uppercase mb-2">Featured Task</span>
+                    <h3 class="text-2xl font-bold text-sky-950">Dolly the Dolphin</h3>
+                    <p class="text-xs text-sky-800 mt-2 font-medium">Read about Dolly, her colors, and what she loves to do in the ocean!</p>
+                    <div class="mt-4 bg-sky-500 text-white font-bold py-2 px-6 rounded-2xl text-sm">
+                        Start Reading 📖
+                    </div>
+                </div>
+
+                <!-- Animal Card 2: Sammy the Turtle -->
+                <div onclick="selectStory(1)" class="btn-game bg-gradient-to-b from-emerald-100 to-emerald-200 border-4 border-emerald-400 rounded-3xl p-5 cursor-pointer flex flex-col items-center hover:scale-105 transition">
+                    <div class="text-6xl mb-3 animate-pulse">🐢</div>
+                    <span class="bg-emerald-500 text-white font-black px-3 py-1 rounded-full text-xs uppercase mb-2">Level 2</span>
+                    <h3 class="text-2xl font-bold text-emerald-950">Sammy the Turtle</h3>
+                    <p class="text-xs text-emerald-800 mt-2 font-medium">Learn about Sammy's shell, swimming skills, and favorite sea snacks!</p>
+                    <div class="mt-4 bg-emerald-600 text-white font-bold py-2 px-6 rounded-2xl text-sm">
+                        Start Reading 📖
+                    </div>
+                </div>
+
+                <!-- Animal Card 3: Ollie the Octopus -->
+                <div onclick="selectStory(2)" class="btn-game bg-gradient-to-b from-purple-100 to-purple-200 border-4 border-purple-400 rounded-3xl p-5 cursor-pointer flex flex-col items-center hover:scale-105 transition">
+                    <div class="text-6xl mb-3 animate-bounce">🐙</div>
+                    <span class="bg-purple-500 text-white font-black px-3 py-1 rounded-full text-xs uppercase mb-2">Level 3</span>
+                    <h3 class="text-2xl font-bold text-purple-950">Ollie the Octopus</h3>
+                    <p class="text-xs text-purple-800 mt-2 font-medium">Discover Ollie's 8 long arms and how he plays hide and seek!</p>
+                    <div class="mt-4 bg-purple-600 text-white font-bold py-2 px-6 rounded-2xl text-sm">
+                        Start Reading 📖
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3. READING SECTION ================= -->
+        <div id="readingSection" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-sky-300">
+            <!-- Header bar with Mascot helper -->
+            <div class="flex items-center justify-between mb-4 border-b border-sky-100 pb-3">
+                <button onclick="showScreen('selectionHub')" class="btn-game bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-map"></i> Map
+                </button>
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl" id="readingMascotIcon">🐬</span>
+                    <span id="storyTitleHeader" class="text-xl font-bold text-sky-900">Dolly the Dolphin</span>
+                </div>
+                <!-- Read Aloud Button -->
+                <button id="readAloudBtn" onclick="readCurrentStory()" class="btn-game bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-2 border border-amber-200">
+                    <i class="fa-solid fa-volume-high text-sm"></i>
+                    <span>Read to Me 🔊</span>
+                </button>
+            </div>
+
+            <!-- Reading Content Card -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-2">
+                <!-- Large Animated Cartoon Visual -->
+                <div class="md:col-span-4 flex flex-col items-center justify-center p-4 bg-sky-100/70 border-2 border-sky-200 rounded-3xl">
+                    <div id="storyGraphic" class="text-8xl md:text-9xl my-2 animate-float filter drop-shadow-md">
+                        🐬
+                    </div>
+                    <span id="storyTag" class="mt-2 bg-sky-500 text-white font-bold px-3 py-1 rounded-full text-xs">
+                        Ocean Mammal
+                    </span>
+                </div>
+
+                <!-- Text Container (60-80 words A1 Text) -->
+                <div class="md:col-span-8 bg-amber-50/80 border-2 border-amber-200 rounded-3xl p-5 md:p-6 shadow-inner relative">
+                    <div class="text-amber-800 text-xs font-bold uppercase tracking-wider mb-2 flex items-center justify-between">
+                        <span>📖 Read Carefully:</span>
+                        <span id="wordCountBadge" class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md">68 words</span>
+                    </div>
+                    <p id="storyParagraph" class="text-slate-800 text-lg md:text-xl font-medium leading-relaxed tracking-wide">
+                        <!-- Story text injected here dynamically -->
+                    </p>
+                </div>
+            </div>
+
+            <!-- Instructions & Ready Button -->
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between bg-sky-50 border border-sky-200 p-4 rounded-2xl gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-sky-400 text-white flex items-center justify-center font-bold text-lg flex-shrink-0">
+                        💡
+                    </div>
+                    <p class="text-xs md:text-sm text-sky-900 font-medium">
+                        Read the story twice! When you are ready, click the big green button to answer 5 fun questions.
+                    </p>
+                </div>
+
+                <button onclick="startQuiz()" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-lg px-8 py-3 rounded-2xl border-2 border-emerald-200 shadow-lg whitespace-nowrap flex items-center gap-2">
+                    <span>I'm Ready!</span>
+                    <i class="fa-solid fa-circle-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 4. QUESTION / QUIZ SECTION ================= -->
+        <div id="quizSection" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-sky-300">
+            
+            <!-- Progress Header & Tracker -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span id="quizMascot" class="text-2xl">🐬</span>
+                        <span id="questionTypeBadge" class="bg-sky-100 text-sky-900 border border-sky-300 text-xs font-extrabold px-3 py-1 rounded-full uppercase">
+                            Specific Info
+                        </span>
+                    </div>
+                    <span id="questionProgressText" class="text-sky-900 font-extrabold text-sm">Question 1 of 5</span>
+                </div>
+
+                <!-- Animated Bubble Progress Bar -->
+                <div class="w-full bg-sky-100 rounded-full h-4 border-2 border-sky-300 overflow-hidden relative">
+                    <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 20%;"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5 mb-6 relative">
+                <!-- Question Audio Helper -->
+                <div class="flex items-start justify-between gap-3">
+                    <h3 id="questionText" class="text-xl md:text-2xl font-bold text-sky-950 leading-snug">
+                        Loading question...
+                    </h3>
+                    <button onclick="readCurrentQuestion()" class="btn-game bg-amber-400 hover:bg-amber-300 text-amber-950 p-2.5 rounded-2xl border border-amber-200 flex-shrink-0 text-sm flex items-center gap-1 font-bold">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span class="hidden sm:inline">Listen</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Multiple Choice Options (4 Choices) -->
+            <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Buttons injected dynamically -->
+            </div>
+
+            <!-- View Story Reference Modal Toggle -->
+            <div class="flex justify-between items-center text-xs text-slate-500 border-t border-sky-100 pt-3">
+                <button onclick="toggleStoryPeek()" class="text-sky-600 hover:text-sky-800 font-bold underline flex items-center gap-1">
+                    <i class="fa-solid fa-book-open"></i> Peek at story
+                </button>
+                <span>Select 1 correct answer</span>
+            </div>
+
+            <!-- Peek Story Drawer (Hidden by default) -->
+            <div id="storyPeekDrawer" class="hidden mt-3 p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl text-slate-800 text-sm font-medium">
+                <div class="flex justify-between items-center mb-1 text-amber-900 font-bold">
+                    <span>📖 Story Reminder:</span>
+                    <button onclick="toggleStoryPeek()" class="text-xs text-amber-700 font-bold">Close ✖</button>
+                </div>
+                <p id="peekStoryText" class="italic text-slate-700"></p>
+            </div>
+        </div>
+
+        <!-- ================= 5. FEEDBACK MODAL OVERLAY ================= -->
+        <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full border-4 border-sky-400 shadow-2xl text-center relative animate-float">
+                <div id="feedbackEmoji" class="text-7xl mb-2 animate-bounce">
+                    🎉
+                </div>
+                <h3 id="feedbackTitle" class="text-2xl md:text-3xl font-extrabold text-sky-950 mb-2">
+                    Great job, Ocean Explorer!
+                </h3>
+                <p id="feedbackText" class="text-slate-600 font-semibold mb-6 text-base">
+                    That's right! Dolly is gray!
+                </p>
+
+                <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-game w-full bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xl py-3.5 rounded-2xl border-2 border-emerald-200 shadow-lg flex items-center justify-center gap-2">
+                    <span>Next Question</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 6. FINAL REWARD & SCORE SCREEN ================= -->
+        <div id="scoreScreen" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-amber-400 text-center animate-float">
+            
+            <!-- Badge Icon Header -->
+            <div class="relative inline-block mb-3">
+                <div class="w-32 h-32 md:w-40 md:h-40 bg-gradient-to-tr from-amber-300 via-yellow-200 to-amber-400 rounded-full border-4 border-amber-500 flex items-center justify-center text-7xl md:text-8xl shadow-xl relative mx-auto">
+                    🏆
+                </div>
+                <div class="absolute -bottom-2 inset-x-0 bg-amber-500 text-white font-extrabold text-xs uppercase px-3 py-1 rounded-full shadow border border-white">
+                    Official Award
+                </div>
+            </div>
+
+            <h2 class="text-3xl md:text-4xl font-extrabold text-sky-950 mb-1">
+                Sea Animal Expert Badge!
+            </h2>
+            <p id="congratsName" class="text-xl font-bold text-amber-600 mb-4">
+                Congratulations, Little Diver!
+            </p>
+
+            <!-- Stars Rating Earned -->
+            <div id="starsEarnedContainer" class="flex justify-center gap-3 text-4xl md:text-5xl mb-6 text-amber-400">
+                <i class="fa-solid fa-star drop-shadow"></i>
+                <i class="fa-solid fa-star drop-shadow"></i>
+                <i class="fa-solid fa-star drop-shadow"></i>
+            </div>
+
+            <!-- Score Details Card -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 max-w-sm mx-auto mb-6 text-center">
+                <p class="text-slate-600 text-sm font-semibold">Your Assessment Score:</p>
+                <p id="finalScoreText" class="text-3xl font-black text-sky-900 my-1">5 / 5 Correct!</p>
+                <p id="finalEncouragement" class="text-xs font-bold text-emerald-600">You are an amazing English reader!</p>
+            </div>
+
+            <!-- Printable Expert Certificate Preview -->
+            <div class="bg-amber-100/60 border-2 border-dashed border-amber-400 rounded-2xl p-4 max-w-md mx-auto mb-6 text-left relative overflow-hidden">
+                <div class="flex items-center gap-3">
+                    <span class="text-4xl">📜</span>
+                    <div>
+                        <h4 class="font-bold text-amber-950 text-sm">Sea Animal Reading Certificate</h4>
+                        <p class="text-xs text-amber-800">Has successfully demonstrated reading comprehension skills in A1 English.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="playAgain()" class="btn-game bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-6 py-3 rounded-2xl border-2 border-sky-200 text-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Try Another Animal</span>
+                </button>
+                <button onclick="printCertificate()" class="btn-game bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-6 py-3 rounded-2xl border-2 border-amber-200 text-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Claim Badge</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 py-3 text-center text-sky-200 text-xs font-medium">
+        🌊 Ocean Adventure • A1 Young Learners Reading Assessment • English Sea Animals Unit 🐬
+    </footer>
+
+    <script>
+        /* ================= WEB AUDIO API SYNTHESIZER ================= */
+        // Clean built-in sound generator (No external files needed)
+        const AudioFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playBubble() {
+                if (!soundEnabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            },
+            playCorrect() {
+                if (!soundEnabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.25, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.25);
+                });
+            },
+            playWrong() {
+                if (!soundEnabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            },
+            playFanfare() {
+                if (!soundEnabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [440, 554.37, 659.25, 880, 659.25, 880];
+                const times = [0, 0.12, 0.24, 0.36, 0.52, 0.68];
+                const durations = [0.1, 0.1, 0.1, 0.15, 0.1, 0.4];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + times[idx]);
+                    gain.gain.setValueAtTime(0.3, now + times[idx]);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + times[idx] + durations[idx]);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + times[idx]);
+                    osc.stop(now + times[idx] + durations[idx]);
+                });
+            }
+        };
+
+        /* ================= WEB SPEECH SYNTHESIS (READ ALOUD) ================= */
+        let soundEnabled = true;
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            const icon = document.getElementById('soundIcon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                btn.classList.remove('opacity-50');
+                speakText("Sound is ON");
+            } else {
+                window.speechSynthesis.cancel();
+                icon.className = 'fa-solid fa-volume-xmark';
+                btn.classList.add('opacity-50');
+            }
+        }
+
+        function speakText(text) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel(); // Stop ongoing speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.85; // Slightly slower for children learners
+            utterance.pitch = 1.1; // Friendly warm pitch
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+
+        /* ================= STREAMING_CHUNK:Defining Data Structures and Questions... ================= */
+        
+        // Stories & 5 Question Types for Assessment
+        const STORIES_DATA = [
+            {
+                id: "dolphin",
+                title: "Dolly the Dolphin",
+                mascot: "🐬",
+                tag: "Ocean Mammal",
+                text: "Dolly is a dolphin. She lives in the warm ocean. She is gray and she can swim very fast. Dolphins are friendly animals. They like to jump high and play in the water. Dolly eats small fish and talks to her friends with whistle sounds.",
+                wordCount: 46,
+                questions: [
+                    {
+                        type: "Specific Info",
+                        question: "1. What color is Dolly the dolphin?",
+                        options: [
+                            { text: "A. She is gray.", correct: true },
+                            { text: "B. She is bright green.", correct: false },
+                            { text: "C. She is red and yellow.", correct: false },
+                            { text: "D. She is purple.", correct: false }
+                        ],
+                        explanation: "Good job! The text says Dolly is gray!"
+                    },
+                    {
+                        type: "Specific Info",
+                        question: "2. How does Dolly move in the water?",
+                        options: [
+                            { text: "A. She walks on sand.", correct: false },
+                            { text: "B. She can swim very fast.", correct: true },
+                            { text: "C. She flies like a bird.", correct: false },
+                            { text: "D. She sleeps on trees.", correct: false }
+                        ],
+                        explanation: "Awesome! Dolly can swim very fast in the ocean!"
+                    },
+                    {
+                        type: "Vocabulary",
+                        question: "3. What does the word 'friendly' mean?",
+                        options: [
+                            { text: "A. Kind and nice to others.", correct: true },
+                            { text: "B. Very scary and big.", correct: false },
+                            { text: "C. Cold and angry.", correct: false },
+                            { text: "D. Sleeping all day.", correct: false }
+                        ],
+                        explanation: "Spot on! Friendly means kind and nice!"
+                    },
+                    {
+                        type: "True or False",
+                        question: "4. True or False: Dolphins like to jump high and play in the water.",
+                        options: [
+                            { text: "A. TRUE 👍", correct: true },
+                            { text: "B. FALSE 👎", correct: false }
+                        ],
+                        explanation: "Yes, that is TRUE! Dolphins love jumping and playing!"
+                    },
+                    {
+                        type: "Main Idea",
+                        question: "5. What is this short text mostly about?",
+                        options: [
+                            { text: "A. A gray dolphin named Dolly and what she does.", correct: true },
+                            { text: "B. How sea birds fly in the sky.", correct: false },
+                            { text: "C. A big red bus on a road.", correct: false },
+                            { text: "D. Cold icy mountains in winter.", correct: false }
+                        ],
+                        explanation: "You did it! The text is all about Dolly the dolphin!"
+                    }
+                ]
+            },
+            {
+                id: "turtle",
+                title: "Sammy the Sea Turtle",
+                mascot: "🐢",
+                tag: "Ocean Reptile",
+                text: "Sammy is a sea turtle. He lives in the deep blue ocean. Sammy has a hard green shell on his back. He uses his flippers to swim gently. Sammy eats green seagrass and floating jellyfish. Sea turtles can live for a very long time.",
+                wordCount: 47,
+                questions: [
+                    {
+                        type: "Specific Info",
+                        question: "1. What is on Sammy's back?",
+                        options: [
+                            { text: "A. A soft blue shirt.", correct: false },
+                            { text: "B. A hard green shell.", correct: true },
+                            { text: "C. A big yellow hat.", correct: false },
+                            { text: "D. Sharp metallic spines.", correct: false }
+                        ],
+                        explanation: "Great job! Sammy has a hard green shell on his back!"
+                    },
+                    {
+                        type: "Specific Info",
+                        question: "2. What does Sammy like to eat?",
+                        options: [
+                            { text: "A. Pizza and apples.", correct: false },
+                            { text: "B. Green seagrass and jellyfish.", correct: true },
+                            { text: "C. Hot soup and bread.", correct: false },
+                            { text: "D. Cookies and chocolate.", correct: false }
+                        ],
+                        explanation: "That's right! Sammy eats green seagrass and jellyfish!"
+                    },
+                    {
+                        type: "Vocabulary",
+                        question: "3. Sammy uses his 'flippers' to swim. What are flippers?",
+                        options: [
+                            { text: "A. Broad flat limbs for swimming.", correct: true },
+                            { text: "B. Warm winter socks.", correct: false },
+                            { text: "C. Little wings for flying.", correct: false },
+                            { text: "D. Sharp shiny teeth.", correct: false }
+                        ],
+                        explanation: "Correct! Flippers help turtles glide and swim in water!"
+                    },
+                    {
+                        type: "True or False",
+                        question: "4. True or False: Sea turtles can live for a very long time.",
+                        options: [
+                            { text: "A. TRUE 👍", correct: true },
+                            { text: "B. FALSE 👎", correct: false }
+                        ],
+                        explanation: "True! Turtles are famous for living very long lives!"
+                    },
+                    {
+                        type: "Main Idea",
+                        question: "5. What is the main idea of this story?",
+                        options: [
+                            { text: "A. Learning facts about Sammy the sea turtle.", correct: true },
+                            { text: "B. How to ride a bicycle in the park.", correct: false },
+                            { text: "C. A brown dog barking at the moon.", correct: false },
+                            { text: "D. Building a sandcastle at the beach.", correct: false }
+                        ],
+                        explanation: "Fantastic! The main idea is learning all about Sammy the turtle!"
+                    }
+                ]
+            },
+            {
+                id: "octopus",
+                title: "Ollie the Octopus",
+                mascot: "🐙",
+                tag: "Ocean Invertebrate",
+                text: "Ollie is a smart octopus. He lives near colorful coral reefs. Ollie is purple and he has eight long arms with round suction cups. He can hide behind gray rocks by changing color. Ollie loves playing hide and seek with small sea creatures.",
+                wordCount: 45,
+                questions: [
+                    {
+                        type: "Specific Info",
+                        question: "1. How many arms does Ollie have?",
+                        options: [
+                            { text: "A. Four arms.", correct: false },
+                            { text: "B. Eight long arms.", correct: true },
+                            { text: "C. Two arms.", correct: false },
+                            { text: "D. Ten short arms.", correct: false }
+                        ],
+                        explanation: "Correct! An octopus like Ollie has eight long arms!"
+                    },
+                    {
+                        type: "Specific Info",
+                        question: "2. What color is Ollie in the story?",
+                        options: [
+                            { text: "A. Ollie is purple.", correct: true },
+                            { text: "B. Ollie is yellow.", correct: false },
+                            { text: "C. Ollie is orange.", correct: false },
+                            { text: "D. Ollie is pink.", correct: false }
+                        ],
+                        explanation: "Great finding! Ollie is purple!"
+                    },
+                    {
+                        type: "Vocabulary",
+                        question: "3. What does 'smart' mean in the sentence 'Ollie is a smart octopus'?",
+                        options: [
+                            { text: "A. Clever and quick to learn.", correct: true },
+                            { text: "B. Very noisy and loud.", correct: false },
+                            { text: "C. Lazy and sleeping.", correct: false },
+                            { text: "D. Small and weak.", correct: false }
+                        ],
+                        explanation: "Awesome! Smart means clever and quick to learn!"
+                    },
+                    {
+                        type: "True or False",
+                        question: "4. True or False: Ollie can hide by changing his color.",
+                        options: [
+                            { text: "A. TRUE 👍", correct: true },
+                            { text: "B. FALSE 👎", correct: false }
+                        ],
+                        explanation: "That is TRUE! Octopuses can change color to hide!"
+                    },
+                    {
+                        type: "Main Idea",
+                        question: "5. What is this passage mostly about?",
+                        options: [
+                            { text: "A. Ollie the octopus and his special traits.", correct: true },
+                            { text: "B. How to cook fish for lunch.", correct: false },
+                            { text: "C. Flying a kite on a windy day.", correct: false },
+                            { text: "D. A fast race car on a track.", correct: false }
+                        ],
+                        explanation: "Super! It's all about Ollie the octopus!"
+                    }
+                ]
+            }
+        ];
+
+        /* ================= APP STATE MANAGEMENT ================= */
+        let state = {
+            playerName: "Little Diver",
+            mascotIcon: "🐬",
+            mascotName: "Dolly",
+            currentStoryIndex: 0,
+            currentQuestionIndex: 0,
+            score: 0,
+            totalStars: 0,
+            answersHistory: []
+        };
+
+        /* ================= STREAMING_CHUNK:Implementing Application Flow... ================= */
+
+        // Select guide character mascot
+        function selectMascot(icon, name) {
+            state.mascotIcon = icon;
+            state.mascotName = name;
+            document.getElementById('mascotHero').innerText = icon;
+            AudioFX.playBubble();
+            speakText("You selected " + name + "!");
+        }
+
+        // Start from Welcome Screen to Map
+        function startGame() {
+            const nameInput = document.getElementById('playerNameInput').value.trim();
+            if (nameInput) state.playerName = nameInput;
+            AudioFX.playBubble();
+            speakText("Welcome " + state.playerName + "! Choose a sea friend!");
+            showScreen('selectionHub');
+        }
+
+        // Show screen helper
+        function showScreen(screenId) {
+            const screens = ['welcomeScreen', 'selectionHub', 'readingSection', 'quizSection', 'scoreScreen'];
+            screens.forEach(s => {
+                const el = document.getElementById(s);
+                if (s === screenId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Select story module
+        function selectStory(index) {
+            state.currentStoryIndex = index;
+            const story = STORIES_DATA[index];
+            
+            // Populate Reading Section
+            document.getElementById('readingMascotIcon').innerText = story.mascot;
+            document.getElementById('storyTitleHeader').innerText = story.title;
+            document.getElementById('storyGraphic').innerText = story.mascot;
+            document.getElementById('storyTag').innerText = story.tag;
+            document.getElementById('storyParagraph').innerText = story.text;
+            document.getElementById('wordCountBadge').innerText = story.wordCount + " words";
+
+            AudioFX.playBubble();
+            showScreen('readingSection');
+            speakText("Story time! " + story.title);
+        }
+
+        // Read story aloud using SpeechSynthesis
+        function readCurrentStory() {
+            const story = STORIES_DATA[state.currentStoryIndex];
+            speakText(story.title + ". " + story.text);
+        }
+
+        // Transition to Quiz
+        function startQuiz() {
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            state.answersHistory = [];
+            AudioFX.playBubble();
+            showScreen('quizSection');
+            renderQuestion();
+        }
+
+        // Render Current Question
+        function renderQuestion() {
+            const story = STORIES_DATA[state.currentStoryIndex];
+            const q = story.questions[state.currentQuestionIndex];
+
+            // Progress text and bar
+            const total = story.questions.length;
+            const currentNum = state.currentQuestionIndex + 1;
+            document.getElementById('questionProgressText').innerText = `Question ${currentNum} of ${total}`;
+            document.getElementById('progressBar').style.width = `${(currentNum / total) * 100}%`;
+            document.getElementById('quizMascot').innerText = story.mascot;
+            document.getElementById('questionTypeBadge').innerText = q.type;
+
+            // Question Text
+            document.getElementById('questionText').innerText = q.question;
+            document.getElementById('peekStoryText').innerText = story.text;
+
+            // Render Options Buttons
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+
+            // Color themes for options
+            const btnColors = [
+                'bg-sky-100 border-sky-400 hover:bg-sky-200 text-sky-950',
+                'bg-emerald-100 border-emerald-400 hover:bg-emerald-200 text-emerald-950',
+                'bg-purple-100 border-purple-400 hover:bg-purple-200 text-purple-950',
+                'bg-amber-100 border-amber-400 hover:bg-amber-200 text-amber-950'
+            ];
+
+            q.options.forEach((opt, idx) => {
+                const colorClass = btnColors[idx % btnColors.length];
+                const btn = document.createElement('button');
+                btn.className = `btn-game ${colorClass} border-3 p-4 rounded-2xl text-left font-bold text-base md:text-lg transition shadow-md flex items-center justify-between`;
+                btn.innerHTML = `
+                    <span>${opt.text}</span>
+                    <i class="fa-regular fa-circle text-sky-400 text-xl"></i>
+                `;
+                btn.onclick = () => handleAnswer(opt, q);
+                grid.appendChild(btn);
+            });
+
+            // Speak question text
+            speakText(q.question);
+        }
+
+        function readCurrentQuestion() {
+            const story = STORIES_DATA[state.currentStoryIndex];
+            const q = story.questions[state.currentQuestionIndex];
+            speakText(q.question);
+        }
+
+        function toggleStoryPeek() {
+            const drawer = document.getElementById('storyPeekDrawer');
+            drawer.classList.toggle('hidden');
+            AudioFX.playBubble();
+        }
+
+        // Handle User Answer selection
+        function handleAnswer(selectedOpt, questionObj) {
+            const isCorrect = selectedOpt.correct;
+            
+            if (isCorrect) {
+                state.score++;
+                state.totalStars += 3;
+                document.getElementById('globalStars').innerText = state.totalStars;
+                AudioFX.playCorrect();
+                
+                showFeedbackModal(
+                    "🎉 Great job, Ocean Explorer!",
+                    questionObj.explanation || "Correct answer! You're super smart!",
+                    "🌟"
+                );
+            } else {
+                AudioFX.playWrong();
+                showFeedbackModal(
+                    "Almost there! 🌊",
+                    "Keep trying! The correct story details are right here.",
+                    "💡"
+                );
+            }
+        }
+
+        // Show Feedback Modal
+        function showFeedbackModal(title, text, emoji) {
+            document.getElementById('feedbackTitle').innerText = title;
+            document.getElementById('feedbackText').innerText = text;
+            document.getElementById('feedbackEmoji').innerText = emoji;
+            document.getElementById('feedbackModal').classList.remove('hidden');
+            speakText(title + ". " + text);
+        }
+
+        // Next Question or Complete Assessment
+        function nextQuestion() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+            const story = STORIES_DATA[state.currentStoryIndex];
+            
+            if (state.currentQuestionIndex < story.questions.length - 1) {
+                state.currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            AudioFX.playFanfare();
+            showScreen('scoreScreen');
+
+            const story = STORIES_DATA[state.currentStoryIndex];
+            document.getElementById('congratsName').innerText = `Awesome, Explorer ${state.playerName}!`;
+            document.getElementById('finalScoreText').innerText = `${state.score} / ${story.questions.length} Correct!`;
+
+            // Star Rating Display
+            const starsContainer = document.getElementById('starsEarnedContainer');
+            starsContainer.innerHTML = '';
+            
+            let starsCount = 1;
+            if (state.score >= 4) starsCount = 3;
+            else if (state.score >= 2) starsCount = 2;
+
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('i');
+                if (i < starsCount) {
+                    star.className = 'fa-solid fa-star text-amber-400 drop-shadow animate-bounce';
+                } else {
+                    star.className = 'fa-solid fa-star text-slate-300';
+                }
+                starsContainer.appendChild(star);
+            }
+
+            let encouragement = "You are a Sea Animal Expert! 🏆";
+            if (state.score < 3) {
+                encouragement = "Good effort! Read again to get 5 stars!";
+            }
+            document.getElementById('finalEncouragement').innerText = encouragement;
+
+            speakText("Congratulations " + state.playerName + "! You earned the Sea Animal Expert Badge!");
+            triggerConfetti();
+        }
+
+        function playAgain() {
+            AudioFX.playBubble();
+            showScreen('selectionHub');
+        }
+
+        function printCertificate() {
+            AudioFX.playBubble();
+            window.print();
+        }
+
+        /* ================= STREAMING_CHUNK:Canvas Background Animation (Bubbles & Fish)... ================= */
+        const canvas = document.getElementById('oceanCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let swimmingCreatures = [];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Create background swimming fish & bubbles
+        class Creature {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = -50;
+                this.y = Math.random() * (height - 100) + 50;
+                this.speed = Math.random() * 1.5 + 0.8;
+                this.size = Math.random() * 20 + 20;
+                this.emoji = ['🐠', '🐟', '🐙', '🪼', '🦭'][Math.floor(Math.random() * 5)];
+            }
+            update() {
+                this.x += this.speed;
+                if (this.x > width + 50) this.reset();
+            }
+            draw() {
+                ctx.font = `${this.size}px sans-serif`;
+                ctx.fillText(this.emoji, this.x, this.y);
+            }
+        }
+
+        for (let i = 0; i < 8; i++) {
+            swimmingCreatures.push(new Creature());
+        }
+
+        function animateOcean() {
+            ctx.clearRect(0, 0, width, height);
+            swimmingCreatures.forEach(c => {
+                c.update();
+                c.draw();
+            });
+            requestAnimationFrame(animateOcean);
+        }
+        animateOcean();
+
+        // Generate rising DOM bubbles
+        function createBubbles() {
+            const container = document.getElementById('bubbleContainer');
+            for (let i = 0; i < 15; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                const size = Math.random() * 30 + 10;
+                b.style.width = `${size}px`;
+                b.style.height = `${size}px`;
+                b.style.left = `${Math.random() * 100}%`;
+                b.style.animationDuration = `${Math.random() * 6 + 4}s`;
+                b.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(b);
+            }
+        }
+        createBubbles();
+
+        // Simple Celebration Confetti
+        function triggerConfetti() {
+            const container = document.getElementById('bubbleContainer');
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+            for (let i = 0; i < 40; i++) {
+                const p = document.createElement('div');
+                p.style.position = 'absolute';
+                p.style.width = '10px';
+                p.style.height = '10px';
+                p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.top = `-10px`;
+                p.style.borderRadius = '50%';
+                p.style.pointerEvents = 'none';
+                p.style.transition = 'all 2.5s cubic-bezier(0.25, 1, 0.5, 1)';
+                container.appendChild(p);
+
+                setTimeout(() => {
+                    p.style.transform = `translate(${Math.random() * 200 - 100}px, ${window.innerHeight + 50}px) rotate(720deg)`;
+                    p.style.opacity = '0';
+                }, 50);
+
+                setTimeout(() => p.remove(), 2600);
+            }
+        }
+
+        // Initialize default view
+        window.onload = function() {
+            showScreen('welcomeScreen');
+        };
+    </script>
+</body>
+</html>
